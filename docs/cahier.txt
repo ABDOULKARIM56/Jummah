@@ -1,0 +1,820 @@
+Cahier des charges complet et détaillé — Document de référence consolidé
+Ci-dessous, la version intégrale, unifiée et structurée de votre cahier des charges, fusionnant le document principal v3.0 et l'addendum définitif v2.1. Ce document est prêt à servir de référence unique pour la conception, le développement, les tests et la livraison.
+CAHIER DES CHARGES COMPLET ET DÉTAILLÉ
+Conception et développement d'une application intelligente de planification, de réalisation et de suivi des intervalles horaires sur 24 heures
+Version : 4.0 — Version consolidée finale (fusion v3.0 + addendum v2.1)
+Type : Application de gestion, de planification et de suivi temporel
+Période de réalisation : Chaque vendredi
+Objectif global : 24 heures (86 400 secondes)
+Unité de calcul principale : La seconde
+Modes de planification : Automatique et manuel (les deux obligatoires)
+Niveaux de suivi : 2 (objectif global + intervalles spécifiques)
+SOMMAIRE
+Présentation générale du projet
+Contexte et problématique
+Objectifs du projet
+Concepts fondamentaux
+Les deux niveaux de suivi
+Organisation des 24 heures
+Gestion des minutes manquantes et des intervalles spécifiques
+Gestion des disponibilités
+Enregistrement des réalisations
+Moteur de calcul
+Définition du quota hebdomadaire
+Calcul du nombre de semaines nécessaires
+Planification automatique
+Planification manuelle
+Changement de mode de planification
+Gestion des quotas insuffisants
+Gestion des compteurs principaux
+Compteur des intervalles spécifiques
+Gestion des vendredis et de l'historique
+Tableau de bord
+Statistiques et rapports
+Notifications et alertes
+Gestion des paramètres
+Architecture technique
+Conception de la base de données
+Règles métier obligatoires (consolidées)
+Sécurité et intégrité des données
+Interface utilisateur
+Tests et critères de validation
+Phases de développement
+Livrables attendus
+Critères de réception
+Point de conception à trancher
+Conclusion générale
+1. PRÉSENTATION GÉNÉRALE DU PROJET
+1.1. Présentation
+Le projet consiste à concevoir et développer une application permettant de planifier, d'organiser et de suivre progressivement la réalisation d'un objectif temporel de 24 heures.
+L'application est organisée autour d'un calendrier de suivi limité aux vendredis.
+L'objectif est de permettre à l'utilisateur de définir une quantité de temps à consacrer chaque vendredi, de connaître le nombre de semaines nécessaires pour atteindre les 24 heures et de suivre précisément les périodes réalisées ainsi que celles qui restent disponibles.
+Le système fonctionne à partir d'une organisation temporelle précise, divisée en 24 tranches horaires allant de 00h00 à 00h00 le lendemain. L'utilisateur peut définir des intervalles spécifiques dans ces tranches. Ces intervalles représentent les périodes pendant lesquelles il est possible d'effectuer des réalisations.
+Chaque réalisation est enregistrée avec son heure de début et son heure de fin. L'application met automatiquement à jour les disponibilités, les compteurs et les prévisions.
+1.2. Vision du projet
+L'application ne doit pas être une simple calculatrice de durée. Elle doit être un véritable outil de planification et de suivi à long terme capable de répondre à ces questions :
+Combien de temps reste-t-il pour atteindre les 24 heures ?
+Combien de secondes ont déjà été réalisées ?
+Combien de temps faut-il consacrer chaque vendredi ?
+Combien de vendredis seront nécessaires ?
+Quels sont les intervalles encore disponibles ?
+Quels intervalles ont déjà été réalisés ?
+Combien de temps peut-on encore réaliser dans chaque intervalle ?
+Le quota hebdomadaire est-il réalisable ?
+Quelle est la date prévisionnelle de fin ?
+Quelle quantité reste à accomplir dans chaque période spécifique ?
+1.3. Périmètre du projet
+L'application gère :
+Un objectif global de 24 heures.
+Des intervalles horaires spécifiques.
+Une organisation en 24 tranches horaires.
+Un suivi exclusivement les vendredis.
+Un quota hebdomadaire personnalisable.
+Des réalisations complètes et partielles.
+Des disponibilités dynamiques.
+Une répartition automatique et manuelle.
+Un compteur cumulatif.
+Un compteur dégressif.
+Un compteur spécifique aux intervalles.
+Un historique permanent.
+Des statistiques à long terme.
+2. CONTEXTE ET PROBLÉMATIQUE
+L'utilisateur souhaite répartir la réalisation d'un objectif de 24 heures sur plusieurs vendredis.
+Certaines périodes horaires sont particulièrement ciblées. Elles doivent être identifiées précisément afin de savoir lesquelles ont été réalisées et lesquelles restent disponibles.
+Une difficulté apparaît lorsqu'une période est seulement partiellement réalisée. Par exemple, si une période initiale est de 03h00 à 04h00 et que 20 minutes sont réalisées, l'application doit conserver :
+La période déjà réalisée : 03h00–03h20.
+La période encore disponible : 03h20–04h00.
+L'application doit donc gérer des intervalles temporels dynamiques, et non uniquement des totaux de minutes. Elle doit également tenir compte des quotas hebdomadaires et éviter de programmer une durée supérieure aux disponibilités réelles.
+3. OBJECTIFS DU PROJET
+3.1. Objectif principal
+Permettre à l'utilisateur d'atteindre progressivement un objectif global de 24 heures grâce à une planification organisée chaque vendredi.
+3.2. Objectifs spécifiques
+Définir un objectif global en heures, minutes ou secondes.
+Définir les intervalles spécifiques dans les 24 heures.
+Identifier automatiquement les périodes disponibles.
+Enregistrer les réalisations avec précision.
+Suivre les périodes partiellement réalisées.
+Définir un quota hebdomadaire.
+Calculer le nombre théorique de semaines.
+Calculer le nombre de semaines selon les disponibilités.
+Organiser les réalisations automatiquement.
+Permettre une sélection manuelle.
+Afficher les périodes disponibles individuellement.
+Calculer les secondes cumulées.
+Calculer le temps restant.
+Conserver toutes les données sur plusieurs années.
+4. CONCEPTS FONDAMENTAUX
+L'application repose sur six concepts.
+4.1. Objectif global
+Objectif principal : 24 heures.
+24 heures = 1 440 minutes = 86 400 secondes.
+Modifiable dans les paramètres.
+4.2. Intervalles spécifiques
+Périodes horaires que l'utilisateur désigne comme périodes à réaliser. Ils peuvent être constitués de minutes isolées ou de plages continues.
+Exemple 03h00–04h00 : 03h07–03h08 et 03h22–03h23 (deux minutes ciblées).
+4.3. Temps disponible
+Durée qui reste dans les intervalles spécifiques après déduction des périodes déjà réalisées.
+4.4. Temps réalisé
+Durée effectivement accomplie et enregistrée.
+4.5. Quota hebdomadaire
+Quantité de temps que l'utilisateur souhaite consacrer chaque vendredi.
+4.6. Progression globale
+Rapport entre le temps réalisé et l'objectif de 24 heures.
+5. LES DEUX NIVEAUX DE SUIVI (décision majeure)
+L'application gère deux niveaux de suivi distincts mais liés.
+5.1. Objectif global de 24 heures
+Objectif principal : 24 heures (1 440 minutes, 86 400 secondes). Ce compteur représente le temps total à accomplir, indépendamment de la répartition horaire.
+5.2. Objectifs par intervalles spécifiques
+L'utilisateur définit des périodes particulières à réaliser dans les 24 heures.
+Exemple :
+L'application doit permettre de consulter :
+Les intervalles initialement définis.
+Les intervalles déjà réalisés.
+Les intervalles partiellement réalisés.
+Les intervalles encore disponibles.
+5.3. Relation entre les deux objectifs
+Les deux objectifs ne doivent pas être additionnés automatiquement.
+Le temps réalisé dans les intervalles spécifiques alimente également le compteur global de 24 heures lorsqu'il correspond à une réalisation validée.
+Formule :
+C_global = Σ durées uniques réalisées
+Le système doit éviter de compter deux fois une même période. Le compteur des intervalles spécifiques reste distinct du compteur global afin de montrer précisément l'avancement de ces périodes.
+6. ORGANISATION DES 24 HEURES
+6.1. Découpage temporel
+Chaque tranche comporte 60 minutes.
+6.2. Représentation des minutes
+Chaque heure possède des minutes numérotées de 0 à 59. L'application conserve une précision à la seconde pour les réalisations, même si la saisie initiale est effectuée en minutes.
+6.3. Gestion du passage à minuit
+La période 23h00–00h00 correspond à la dernière heure de la journée. La période 00h00–01h00 correspond à la première heure. Le système doit distinguer correctement la date et l'heure afin de ne pas confondre deux journées consécutives.
+7. GESTION DES MINUTES MANQUANTES ET DES INTERVALLES SPÉCIFIQUES
+7.1. Deux types de saisie
+A. Minutes isolées
+Exemple 7,22 :
+Minute 7 : de 03h07 à 03h08.
+Minute 22 : de 03h22 à 03h23.
+Durée totale : 2 minutes.
+B. Intervalles continus
+Exemple 0-7 : 03h00–03h07, durée 7 minutes.
+La borne finale est exclue.
+7.2. Règles de validation
+Une minute isolée doit être comprise entre 0 et 59.
+Une borne d'intervalle doit être comprise entre 0 et 60.
+La borne finale doit être supérieure à la borne initiale.
+Une heure ne peut pas dépasser 60 minutes.
+Les chevauchements doivent être détectés.
+Les doublons doivent être éliminés.
+Les périodes adjacentes peuvent être fusionnées pour simplifier l'affichage.
+7.3. Exemple de données de référence
+Ces données doivent pouvoir être modifiées, complétées ou supprimées. Les heures non renseignées ne sont pas automatiquement des intervalles spécifiques.
+8. GESTION DES DISPONIBILITÉS
+8.1. Principe général
+L'application détermine automatiquement quelles périodes restent disponibles. Une période disponible est une portion d'un intervalle spécifique qui n'a pas encore été réalisée. Le système conserve les périodes initiales et calcule les disponibilités à partir des réalisations enregistrées.
+8.2. Exemple
+Période initiale : 03h00–04h00.
+Première réalisation 03h00–03h20 → Réalisé 03h00–03h20 ; Disponible 03h20–04h00.
+Deuxième réalisation 03h20–03h35 → Réalisé 03h00–03h35 ; Disponible 03h35–04h00.
+8.3. États possibles
+Disponible : aucune partie réalisée.
+Partiellement réalisé : une partie réalisée, une autre reste disponible.
+Terminé : toute la période est réalisée.
+8.4. Liste des intervalles disponibles
+Colonnes : date du vendredi, tranche horaire, heure de début, heure de fin, durée initiale, durée réalisée, durée disponible, pourcentage de réalisation, état.
+Tri possible par heure, date, durée.
+8.5. Détail d'une disponibilité
+Période initiale.
+Réalisations déjà enregistrées.
+Périodes encore disponibles.
+Durée totale initiale.
+Temps réalisé.
+Temps restant.
+Historique des opérations.
+8.6. Mise à jour dynamique
+Après chaque réalisation, modification ou suppression :
+Recalculer les périodes réalisées.
+Recalculer les disponibilités.
+Mettre à jour les statuts.
+Mettre à jour les compteurs.
+Mettre à jour le calendrier prévisionnel.
+Aucune période déjà réalisée ne doit être proposée comme disponible.
+9. ENREGISTREMENT DES RÉALISATIONS
+9.1. Fonctionnement
+Choisir un vendredi.
+Consulter les disponibilités.
+Sélectionner un intervalle.
+Définir le début de la réalisation.
+Définir la fin.
+Consulter la durée calculée.
+Confirmer.
+9.2. Saisie en durée
+L'utilisateur peut indiquer directement une durée (15 min, 45 min, 1 h, 1 h 30). L'application propose alors une période disponible suffisamment longue ou répartit sur plusieurs disponibilités selon le mode choisi.
+9.3. Validation
+Existence de la période.
+Disponibilité réelle.
+Cohérence du début et de la fin.
+Absence de chevauchement.
+Respect du quota.
+Appartenance au calendrier de suivi.
+9.4. Modification
+Libérer l'ancienne période dans le calcul.
+Vérifier la nouvelle période.
+Enregistrer la nouvelle réalisation.
+Actualiser tous les compteurs.
+9.5. Suppression
+La suppression restitue la période concernée dans les disponibilités. Confirmation demandée. L'opération est conservée dans l'historique.
+10. MOTEUR DE CALCUL
+Composant essentiel. Tous les calculs en secondes entières pour éviter les erreurs d'arrondi.
+10.1. Conversion
+1 h = 3 600 s
+1 min = 60 s
+24 h = 86 400 s
+10.2. Calcul d'un intervalle
+Durée = Heure de fin − Heure de début.
+10.3. Calcul du total réalisé
+Total réalisé = Somme des durées uniques validées. Les périodes qui se chevauchent ne doivent jamais être additionnées deux fois.
+10.4. Calcul de l'objectif restant
+Objectif restant = Objectif global − Total réalisé.
+Si négatif : afficher zéro comme temps restant et présenter séparément le dépassement.
+10.5. Calcul des disponibilités
+Disponibilité = Intervalle initial − Union des périodes réalisées.
+Gestion obligatoire du découpage d'un intervalle en plusieurs portions.
+10.6. Précision et affichage
+Calculs internes en secondes entières. Affichage possible en :
+HH:MM:SS
+Nombre de minutes
+Nombre total de secondes
+11. DÉFINITION DU QUOTA HEBDOMADAIRE
+11.1. Objectif
+L'utilisateur définit le temps à consacrer chaque vendredi.
+11.2. Deux modes de saisie équivalents
+Mode minutes (ex. 120 minutes).
+Mode heures et minutes (ex. 2 h 0 min).
+11.3. Paramètres
+Quota hebdomadaire.
+Date de début.
+Fréquence fixée au vendredi.
+Objectif global.
+Possibilité de modifier le quota.
+Mode de répartition.
+11.4. Modification du quota
+Une modification ne doit jamais effacer les réalisations précédentes. Le système recalcule les prévisions futures uniquement.
+12. CALCUL DU NOMBRE DE SEMAINES NÉCESSAIRES
+12.1. Calcul théorique
+Nombre de vendredis = Arrondi supérieur (Objectif en secondes / Quota hebdomadaire en secondes).
+Exemple : 86 400 / 7 200 = 12 vendredis.
+12.2. Dernier vendredi
+Si le quota ne divise pas exactement l'objectif, le dernier vendredi reçoit uniquement le temps restant.
+Exemple : objectif 24 h, quota 5 h → 5 + 5 + 5 + 5 + 4 = 24 h.
+12.3. Calcul réaliste
+Le système prend en compte les disponibilités et distingue :
+Nombre de vendredis théoriques.
+Nombre de vendredis estimés selon les disponibilités.
+Temps réellement réalisable chaque vendredi.
+Déficit éventuel.
+Date prévisionnelle de fin.
+Les prévisions sont recalculées lorsque les disponibilités changent.
+13. PLANIFICATION AUTOMATIQUE
+13.1. Objectif
+Répartir automatiquement le quota hebdomadaire dans les périodes disponibles.
+13.2. Fonctionnement
+Lire le quota hebdomadaire.
+Charger les périodes disponibles.
+Trier les périodes selon la méthode choisie.
+Sélectionner les périodes nécessaires.
+Calculer la durée totale sélectionnée.
+Vérifier le quota.
+Afficher une prévisualisation.
+Attendre la confirmation de l'utilisateur.
+13.3. Méthodes de sélection
+Chronologique (premières périodes disponibles).
+Plus courtes en premier.
+Plus longues en premier.
+Répartition équilibrée.
+13.4. Exemple
+Quota : 90 minutes. Disponibilités : 03h20–04h00 (40 min), 04h09–05h00 (51 min), 05h05–05h48 (43 min).
+La minute restante dans le deuxième intervalle et le troisième intervalle restent disponibles.
+13.5. Confirmation
+La répartition automatique ne doit jamais marquer les périodes comme réalisées avant confirmation. Une prévisualisation détaillée est obligatoire.
+14. PLANIFICATION MANUELLE
+14.1. Objectif
+Permettre à l'utilisateur de choisir librement les périodes à réaliser.
+14.2. Fonctionnement
+Consulter toutes les disponibilités.
+Sélectionner une ou plusieurs périodes.
+Définir une durée pour chacune.
+Modifier les sélections.
+Retirer une période de la sélection.
+Voir le total sélectionné.
+Confirmer.
+14.3. Contrôles
+Chaque période est disponible.
+Les durées sont valides.
+Aucune sélection ne se chevauche.
+Le quota n'est pas dépassé sans décision explicite.
+15. CHANGEMENT DE MODE DE PLANIFICATION
+L'utilisateur peut passer du mode automatique au mode manuel à tout moment.
+Ce changement ne doit jamais modifier les réalisations déjà validées.
+16. GESTION DES QUOTAS INSUFFISANTS
+16.1. Principe
+Si le temps disponible est inférieur au quota hebdomadaire, l'application affiche une alerte.
+Exemple :
+**Quota hebdomadaire insuffisamment disponible**
+Quota prévu : **120 min**
+Disponible : **80 min**
+Il manque **40 minutes** pour atteindre le quota prévu.
+16.2. Comportement attendu
+Afficher les disponibilités réelles.
+Signaler le déficit.
+Ne pas enregistrer automatiquement une réalisation incomplète.
+Demander une décision à l'utilisateur.
+16.3. Options proposées
+Réaliser uniquement les 80 minutes disponibles.
+Reporter les 40 minutes restantes.
+Modifier le quota hebdomadaire.
+Annuler la planification.
+Consulter les autres intervalles disponibles.
+16.4. Conséquences
+La décision est enregistrée dans l'historique. Le système ne doit jamais inventer une période disponible. Le quota non réalisé reste visible dans le suivi.
+17. GESTION DES COMPTEURS PRINCIPAUX
+17.1. Compteur cumulatif
+Cumul = Somme des réalisations uniques validées.
+Le compteur ne doit jamais être remis à zéro automatiquement.
+17.2. Compteur dégressif
+Objectif restant = Objectif initial − Cumul réalisé.
+Exemple : 86 400 − 30 600 = 55 800 s.
+17.3. Progression
+(Cumul réalisé / Objectif global) × 100.
+Le pourcentage est plafonné à 100 % pour la progression principale. Le dépassement éventuel est présenté séparément.
+18. COMPTEUR DES INTERVALLES SPÉCIFIQUES ET DES DISPONIBILITÉS
+Troisième ensemble d'indicateurs obligatoire. Suivi indépendant de l'objectif global.
+Indicateurs :
+Durée initiale des intervalles spécifiques.
+Durée spécifique réalisée.
+Durée spécifique disponible.
+Nombre d'intervalles terminés.
+Nombre d'intervalles partiels.
+Nombre d'intervalles disponibles.
+Formule : Disponibilité spécifique = Durée initiale − Durée spécifique réalisée.
+Le système distingue les périodes non sélectionnées comme intervalles spécifiques des périodes sélectionnées mais non réalisées.
+19. GESTION DES VENDREDIS ET DE L'HISTORIQUE
+19.1. Organisation
+Chaque vendredi constitue une session indépendante, identifiée par sa date réelle.
+19.2. Informations d'une session
+Date, quota prévu, temps réalisé, temps restant au quota, intervalles spécifiques, intervalles réalisés, intervalles disponibles, statut, date de création, date de modification.
+19.3. Statuts
+Non commencé.
+En cours.
+Quota atteint.
+Quota partiellement atteint.
+Clôturé.
+19.4. Opérations
+Créer, modifier, consulter, dupliquer une configuration, clôturer, réouvrir, supprimer (avec confirmation).
+19.5. Historique à long terme
+L'application conserve les données pendant plusieurs années. Une modification d'une ancienne session entraîne un recalcul du cumul général et des statistiques.
+20. TABLEAU DE BORD
+Page d'accueil. Affiche :
+Indicateurs globaux
+Objectif de 24 heures.
+Cumul réalisé.
+Objectif restant.
+Pourcentage réalisé.
+Disponibilités spécifiques.
+Quota hebdomadaire.
+Indicateurs du vendredi
+Date concernée.
+Temps prévu.
+Temps réalisé.
+Temps encore disponible.
+Déficit éventuel.
+Informations supplémentaires
+Nombre de vendredis validés.
+Nombre de vendredis restants estimés.
+Date prévisionnelle de fin.
+Dernières réalisations.
+Dernières modifications.
+21. STATISTIQUES ET RAPPORTS
+21.1. Statistiques hebdomadaires
+Quota prévu, temps réalisé, temps disponible, différence prévu/réalisé, progression.
+21.2. Statistiques mensuelles
+Nombre de vendredis, cumul du mois, moyenne par vendredi, objectif restant.
+21.3. Statistiques annuelles
+Nombre de sessions, temps total réalisé, temps restant, progression générale.
+21.4. Statistiques des intervalles
+Réalisations par heure, intervalles entièrement terminés, partiellement réalisés, encore disponibles.
+21.5. Exportation
+Formats obligatoires : PDF et Excel. Rapports sur l'historique complet ou une période sélectionnée.
+22. NOTIFICATIONS ET ALERTES
+L'application signale :
+Un quota hebdomadaire insuffisamment disponible.
+Une réalisation invalide.
+Un chevauchement.
+Une période déjà réalisée.
+Une période entièrement terminée.
+Un objectif atteint.
+Une modification du quota.
+Une modification des disponibilités.
+Une erreur de sauvegarde.
+Les alertes expliquent clairement le problème et proposent une action adaptée.
+23. GESTION DES PARAMÈTRES
+Configurable :
+Objectif global.
+Quota hebdomadaire.
+Date de début.
+Mode de répartition.
+Méthode de sélection automatique.
+Unité d'affichage.
+Préférences de notification.
+Paramètres de sauvegarde.
+Valeurs par défaut :
+Objectif : 24 heures.
+Suivi : vendredi.
+Unité principale : secondes.
+Répartition : choix utilisateur entre automatique et manuel.
+24. ARCHITECTURE TECHNIQUE
+24.1. Organisation logicielle
+L'application est une application mobile développée avec Flutter et Dart. Le code doit être organisé en couches afin de séparer l'interface, les règles métier, les données et la communication avec le serveur.
+Modules fonctionnels indépendants :
+Module des objectifs.
+Module des intervalles.
+Module des disponibilités.
+Module des réalisations.
+Module de planification.
+Module des compteurs.
+Module des vendredis.
+Module des statistiques.
+Module des sauvegardes et de la restauration.
+Module de synchronisation avec le serveur.
+Le moteur de calcul doit être indépendant de Flutter et de l'interface afin de pouvoir être testé séparément.
+24.2. Architecture mobile et communication
+Flutter constitue l'application installée sur le téléphone ; Dart est son langage de développement.
+L'application communique avec le backend Django au moyen d'une API REST.
+Les échanges avec le serveur utilisent HTTPS en production.
+Les données nécessaires peuvent être conservées localement dans SQLite.
+La synchronisation doit éviter les doublons et préserver l'historique.
+Une opération non synchronisée ne doit pas être présentée comme définitivement sauvegardée sur le serveur.
+Les règles de calcul des secondes et de gestion des intervalles restent dans une couche métier testable.
+24.3. Plateformes mobiles
+Android est la plateforme prioritaire de la première livraison.
+iOS peut être pris en charge avec Flutter si cette plateforme est retenue dans le périmètre.
+L'interface s'adapte aux tailles d'écran des téléphones et aux orientations utiles.
+Les contrôles sont adaptés au tactile : boutons suffisamment grands et champs faciles à utiliser.
+Les autorisations du téléphone sont limitées aux besoins réels de l'application.
+25. CONCEPTION DE LA BASE DE DONNÉES
+25.1. FridaySession
+id
+date
+status
+planned_seconds
+completed_seconds
+created_at
+updated_at
+25.2. HourlySlot
+id
+friday_session_id
+start_datetime
+end_datetime
+25.3. InitialInterval
+id
+hourly_slot_id
+start_datetime
+end_datetime
+duration_seconds
+25.4. CompletedInterval
+id
+friday_session_id
+initial_interval_id
+start_datetime
+end_datetime
+duration_seconds
+status
+created_at
+updated_at
+25.5. WeeklyPlan
+id
+weekly_quota_seconds
+start_date
+distribution_mode
+selection_strategy
+active
+25.6. GlobalObjective
+id
+target_seconds
+created_at
+updated_at
+25.7. CompletionHistory
+id
+completed_interval_id
+operation
+old_start
+old_end
+new_start
+new_end
+created_at
+25.8. AuditLog
+id
+operation
+entity_type
+entity_id
+previous_value
+new_value
+created_at
+Les compteurs doivent être recalculables à partir des données sources. Les valeurs cumulées mises en cache ne doivent jamais constituer l'unique source de vérité.
+26. RÈGLES MÉTIER OBLIGATOIRES (consolidées v3.0 + v2.1)
+**Note de cohérence** : la numérotation de l'addendum (RM-19 à RM-27) chevauchait celle du document principal. La table ci-dessus réintègre chaque règle de l'addendum dans la numérotation continue, sans perte de contenu. Les règles 19 à 24 du doc principal et 19 à 27 de l'addendum sont toutes présentes.
+27. SÉCURITÉ ET INTÉGRITÉ DES DONNÉES
+L'application garantit :
+L'absence de doubles réalisations.
+L'absence de chevauchements non autorisés.
+La validation des durées.
+La cohérence des dates.
+La sauvegarde automatique.
+La restauration des données.
+La conservation de l'historique.
+La protection contre les suppressions accidentelles.
+Les opérations de validation sont transactionnelles. Deux réalisations simultanées ne doivent pas pouvoir réserver la même période.
+28. INTERFACE UTILISATEUR
+Interface moderne, claire et responsive.
+Écrans principaux de l'application mobile :
+Tableau de bord.
+Configuration des objectifs.
+Gestion visuelle des 24 heures.
+Gestion des intervalles spécifiques.
+Liste des disponibilités.
+Enregistrement et modification des réalisations.
+Planification hebdomadaire.
+Calendrier prévisionnel.
+Historique des vendredis.
+Statistiques et graphiques.
+Paramètres.
+Sauvegarde, restauration et synchronisation.
+Exigences d'ergonomie mobile :
+Navigation adaptée au téléphone.
+Interface responsive pour petits et grands écrans.
+Saisie des heures et durées avec des contrôles adaptés au tactile.
+Affichage lisible des périodes disponibles, réalisées et partiellement réalisées.
+Confirmation avant les opérations sensibles.
+Messages d'erreur et notifications compréhensibles.
+Consultation rapide des disponibilités sans ouvrir chaque tranche horaire.
+Contraste suffisant, textes lisibles et zones tactiles adaptées.
+29. TESTS ET CRITÈRES DE VALIDATION
+29.1. Tests de calcul
+29.2. Tests de réalisation
+Réaliser une période complète.
+Réaliser une partie d'un intervalle.
+Réaliser plusieurs portions du même intervalle.
+Consulter les disponibilités restantes.
+Modifier une réalisation.
+Supprimer une réalisation.
+Refuser une période déjà réalisée.
+29.3. Tests de planification
+Définir un quota en minutes.
+Définir un quota en heures et minutes.
+Calculer les semaines théoriques.
+Calculer les semaines estimées selon les disponibilités.
+Effectuer une répartition automatique.
+Effectuer une répartition manuelle.
+Gérer un quota insuffisant.
+Modifier un quota en cours de suivi.
+29.4. Tests des compteurs
+Ajouter une réalisation.
+Vérifier le cumul.
+Vérifier le temps restant.
+Vérifier le compteur spécifique.
+Modifier une ancienne réalisation.
+Vérifier le recalcul général.
+29.5. Tests de persistance
+Fermer l'application mobile.
+La rouvrir.
+Vérifier les données locales.
+Vérifier la synchronisation avec le serveur lorsque la connexion est disponible.
+Effectuer une sauvegarde.
+Restaurer une sauvegarde.
+Vérifier l'intégrité des données.
+29.6. Tests supplémentaires (addendum)
+Une réalisation spécifique est comptabilisée une seule fois dans le cumul global.
+Une période réalisée hors des intervalles spécifiques peut alimenter l'objectif global si elle appartient au périmètre global.
+Un quota insuffisant déclenche une alerte.
+L'utilisateur peut refuser la proposition automatique.
+Le mode manuel respecte les disponibilités.
+Le changement de mode ne supprime aucune donnée.
+Les deux objectifs conservent leurs propres statistiques.
+30. PHASES DE DÉVELOPPEMENT
+Phase 1 : Analyse et conception
+Analyse des règles métier, maquettes des écrans mobiles Flutter, schéma de base de données et définition du moteur de calcul.
+Phase 2 : Gestion des 24 heures
+Création des tranches, saisie des minutes, saisie des intervalles, calcul des durées.
+Phase 3 : Disponibilités
+Détection des périodes disponibles, calcul des réalisées, gestion des réalisations partielles, liste des disponibilités.
+Phase 4 : Enregistrement
+Création, modification, suppression, historisation.
+Phase 5 : Planification
+Définition du quota, calcul des semaines, répartition automatique, répartition manuelle, gestion des alertes.
+Phase 6 : Compteurs
+Compteur cumulatif, dégressif, disponibilités, recalcul automatique.
+Phase 7 : Tableau de bord et statistiques
+Indicateurs, graphiques, historique, exportations.
+Phase 8 : Tests et livraison
+Tests fonctionnels sur appareils et émulateurs Android, tests API, sécurité, cohérence, documentation et livraison mobile.
+31. LIVRABLES ATTENDUS
+Code source complet de l'application Flutter (Dart).
+Application mobile fonctionnelle.
+Code source du backend Django et de son API REST.
+Base de données.
+Moteur de calcul.
+Module de gestion des intervalles.
+Module de disponibilités.
+Module de réalisation.
+Module de planification.
+Les deux compteurs.
+Suivi des disponibilités.
+Tableau de bord.
+Statistiques.
+Exports PDF et Excel.
+Tests automatisés.
+Guide d'installation.
+Guide utilisateur mobile.
+Système de sauvegarde et de restauration.
+Package Android installable (APK) et/ou bundle de publication (AAB).
+Package iOS (IPA), si iOS est inclus.
+Documentation des endpoints de l'API REST.
+32. CRITÈRES DE RÉCEPTION
+L'application est conforme lorsque l'utilisateur peut :
+Définir un objectif global de 24 heures.
+Définir les intervalles spécifiques.
+Consulter les périodes disponibles.
+Définir un quota par vendredi.
+Connaître le nombre de vendredis nécessaires.
+Effectuer une planification automatique.
+Effectuer une planification manuelle.
+Recevoir une alerte lorsque les disponibilités sont insuffisantes.
+Décider de la conduite à tenir.
+Enregistrer les réalisations.
+Consulter les périodes déjà réalisées.
+Consulter les périodes restantes.
+Consulter le cumul des secondes.
+Connaître le temps restant.
+Consulter l'évolution sur plusieurs années.
+Corriger et retrouver toutes les anciennes données.
+Aucune réalisation ne doit être comptabilisée deux fois.
+Aucune période déjà réalisée ne doit être considérée comme disponible.
+Les compteurs doivent toujours correspondre aux réalisations réellement enregistrées.
+33. POINT DE CONCEPTION À TRANCHER
+**Les intervalles spécifiques doivent-ils être considérés comme des créneaux disponibles qui se répètent chaque vendredi, ou comme une liste de périodes uniques à réaliser une seule fois ?**
+Cette distinction est bloquante avant la conception de la base de données. Elle détermine :
+la structure de InitialInterval (réutilisable vs unique par session),
+le fonctionnement du calendrier prévisionnel,
+le calcul du nombre de semaines réaliste,
+la sémantique de l'état « intervalle terminé ».
+Recommandation à valider : si les intervalles représentent un « modèle de journée cible » répété chaque vendredi, il faut une table IntervalTemplate distincte, et InitialInterval devient une instanciation par session. Si les intervalles sont uniques, la structure actuelle suffit.
+34. CONCLUSION GÉNÉRALE
+Le projet consiste à développer une application complète de planification et de suivi temporel à long terme.
+Son fonctionnement repose sur :
+Un objectif global de 24 heures.
+Des intervalles horaires spécifiques.
+Une gestion dynamique des disponibilités.
+Un système d'enregistrement des réalisations.
+Une planification hebdomadaire.
+Un calcul théorique et réaliste du nombre de vendredis.
+Une répartition automatique et manuelle.
+Un compteur cumulatif.
+Un compteur dégressif.
+Un compteur spécifique aux intervalles.
+Un historique détaillé.
+L'application permet à l'utilisateur de savoir à tout moment ce qui a été réalisé, ce qui reste disponible, ce qui doit encore être accompli et combien de vendredis seront nécessaires pour atteindre son objectif.
+PRIORITÉ ABSOLUE DU PROJET : garantir la précision des calculs, l'intégrité des intervalles, l'absence de doubles réalisations et la cohérence des compteurs sur toute la durée du suivi.
+Architecture fonctionnelle finale :
+OBJECTIF GLOBAL : 24 heures (86 400 s)
+│
+├── Suivi global
+│   ├── Compteur cumulatif
+│   └── Compteur dégressif
+│
+├── Suivi spécifique
+│   ├── Réalisé
+│   └── Disponible
+│
+└── Planification de chaque vendredi
+    ├── Quota hebdomadaire + calcul du nombre de semaines
+    ├── Mode automatique
+    ├── Mode manuel
+    └── Alerte + décision utilisateur si disponibilités insuffisantes
+Le présent cahier des charges constitue le document de référence unique pour la conception, le développement, les tests et la livraison de l'application.
+=== TABLE 0 ===
+Heure | Intervalles spécifiques | Durée
+03h–04h | 7, 22 | 2 min
+04h–05h | 7-9, 38-39 | 3 min
+05h–06h | 3-5, 48-60 | 14 min
+17h–18h | 0-35, 50-60 | 45 min
+=== TABLE 1 ===
+Numéro | Début | Fin
+1 | 00h00 | 01h00
+2 | 01h00 | 02h00
+3 | 02h00 | 03h00
+4 | 03h00 | 04h00
+5 | 04h00 | 05h00
+6 | 05h00 | 06h00
+7 | 06h00 | 07h00
+8 | 07h00 | 08h00
+9 | 08h00 | 09h00
+10 | 09h00 | 10h00
+11 | 10h00 | 11h00
+12 | 11h00 | 12h00
+13 | 12h00 | 13h00
+14 | 13h00 | 14h00
+15 | 14h00 | 15h00
+16 | 15h00 | 16h00
+17 | 16h00 | 17h00
+18 | 17h00 | 18h00
+19 | 18h00 | 19h00
+20 | 19h00 | 20h00
+21 | 20h00 | 21h00
+22 | 21h00 | 22h00
+23 | 22h00 | 23h00
+24 | 23h00 | 00h00
+=== TABLE 2 ===
+Saisie | Signification | Durée
+7 | 03h07–03h08 | 1 min
+7,22 | Deux minutes isolées | 2 min
+0-7 | 03h00–03h07 | 7 min
+7-9 | 03h07–03h09 | 2 min
+50-60 | 03h50–04h00 | 10 min
+0-35 | 03h00–03h35 | 35 min
+0-35,50-60 | Deux intervalles | 45 min
+=== TABLE 3 ===
+Tranche horaire | Saisie
+03h–04h | 7,22
+04h–05h | 7-9,38-39
+05h–06h | 3-5,48-60
+06h–07h | 0-10
+09h–10h | 0-30
+10h–11h | 30-60
+11h–12h | 0-2,44-50
+14h–15h | 0-22
+15h–16h | 0-60
+17h–18h | 0-35,50-60
+18h–19h | 0-2,25-60
+20h–21h | 0-8,46
+21h–22h | 13,17,30-60
+22h–23h | 0-17
+23h–00h | 0-30
+00h–01h | 0-60
+=== TABLE 4 ===
+Intervalle utilisé | Durée affectée
+03h20–04h00 | 40 min
+04h09–04h59 | 50 min
+Total | 90 min
+=== TABLE 5 ===
+Vendredi | Réalisation | Cumul
+1 | 7 200 s | 7 200 s
+2 | 5 400 s | 12 600 s
+3 | 10 800 s | 23 400 s
+4 | 7 200 s | 30 600 s
+=== TABLE 6 ===
+Composant | Technologie
+Application mobile (frontend) | Flutter
+Langage mobile | Dart
+Interface | Flutter Material 3, composants adaptatifs
+Gestion d'état | Provider, Riverpod ou Bloc (choix à valider)
+Backend / API | Python / Django avec API REST
+Base de données serveur | PostgreSQL en production
+Base de données locale | SQLite via une bibliothèque Flutter
+Graphiques | Bibliothèque de graphiques compatible Flutter
+Export PDF | Côté application ou backend (ReportLab)
+Export Excel | Côté application ou backend (OpenPyXL)
+Communication | API REST sécurisée en HTTPS
+=== TABLE 7 ===
+Code | Règle
+RM-01 | Objectif initial de 24 heures.
+RM-02 | Une journée contient 86 400 secondes.
+RM-03 | Le suivi est organisé les vendredis.
+RM-04 | Chaque journée comprend 24 tranches horaires.
+RM-05 | Les minutes isolées représentent une minute complète.
+RM-06 | La borne finale des intervalles est exclue.
+RM-07 | Les chevauchements sont détectés.
+RM-08 | Les disponibilités sont calculées automatiquement.
+RM-09 | Une période réalisée ne peut pas être réalisée une seconde fois.
+RM-10 | Une réalisation partielle conserve le reste disponible.
+RM-11 | Le quota hebdomadaire est personnalisable.
+RM-12 | Le nombre de semaines est calculé automatiquement.
+RM-13 | Les disponibilités réelles influencent les prévisions.
+RM-14 | Un quota insuffisant déclenche une alerte.
+RM-15 | L'utilisateur décide de la conduite à tenir.
+RM-16 | Les modes automatique et manuel sont obligatoires.
+RM-17 | La répartition automatique nécessite une confirmation.
+RM-18 | Le cumul additionne uniquement les réalisations uniques.
+RM-19 | Le compteur dégressif dépend de l'objectif global.
+RM-20 | Les intervalles spécifiques possèdent leur propre suivi.
+RM-21 | Toute modification déclenche un recalcul.
+RM-22 | Toute suppression restitue les disponibilités.
+RM-23 | Les brouillons ne sont pas comptabilisés.
+RM-24 | L'historique est conservé.
+RM-25 | Les réalisations spécifiques alimentent le cumul global sans doublon.
+RM-26 | Le système propose une répartition automatique et manuelle.
+RM-27 | Aucun temps indisponible ne peut être réalisé.
+=== TABLE 8 ===
+Entrée | Résultat
+Minute 7 | 60 secondes
+Minutes 7,22 | 120 secondes
+Intervalle 0-7 | 420 secondes
+Intervalle 50-60 | 600 secondes
+Intervalle 0-35,50-60 | 2 700 secondes
+Chevauchement 0-10,5-15 | 900 secondes
+24 heures | 86 400 secondes
